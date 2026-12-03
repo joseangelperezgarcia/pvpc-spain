@@ -123,7 +123,7 @@ SENSORS: tuple[PVPCSensorDescription, ...] = (
         options=(
             "Muy barato",
             "Barato",
-            "Medio",
+            "Normal",
             "Caro",
             "Muy caro",
         ),

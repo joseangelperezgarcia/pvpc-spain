@@ -229,6 +229,15 @@ SENSORS: tuple[PVPCSensorDescription, ...] = (
 )
 
 
+BILLING_SENSORS = (
+    ("period_consumption", "Consumo del periodo", "kWh", "mdi:counter"),
+    ("energy_cost", "Coste energía acumulado", "€", "mdi:currency-eur"),
+    ("power_cost", "Coste potencia acumulado", "€", "mdi:flash"),
+    ("meter_rent_cost", "Alquiler contador acumulado", "€", "mdi:gauge"),
+    ("bill_estimate", "Estimación factura", "€", "mdi:receipt-text"),
+)
+
+
 async def async_setup_entry(
     hass,
     entry: PVPCConfigEntry,
@@ -245,6 +254,9 @@ async def async_setup_entry(
                 description,
             )
             for description in SENSORS
+        ] + [
+            PVPCBillingSensor(coordinator, key, name, unit, icon)
+            for key, name, unit, icon in BILLING_SENSORS
         ],
         update_before_add=True,
     )
@@ -317,3 +329,39 @@ class PVPCSensor(
             }
 
         return None
+
+
+class PVPCBillingSensor(CoordinatorEntity[PVPCCoordinator], SensorEntity):
+    """Billing estimate sensor."""
+
+    def __init__(self, coordinator, key, name, unit, icon):
+        super().__init__(coordinator)
+        self._key = key
+        self._attr_name = name
+        self._attr_unique_id = f"{coordinator.config_entry.entry_id}_{key}"
+        self._attr_has_entity_name = True
+        self._attr_native_unit_of_measurement = unit
+        self._attr_icon = icon
+        self._attr_suggested_display_precision = 2
+        self._attr_state_class = SensorStateClass.TOTAL
+
+    @property
+    def native_value(self):
+        tracker = self.coordinator.billing
+        return {
+            "period_consumption": tracker.period_kwh,
+            "energy_cost": tracker.energy_cost,
+            "power_cost": tracker.power_cost,
+            "meter_rent_cost": tracker.meter_rent,
+            "bill_estimate": tracker.total_estimate,
+        }[self._key]
+
+    @property
+    def extra_state_attributes(self):
+        return {
+            "billing_day": self.coordinator.config_entry.options.get("billing_day", self.coordinator.config_entry.data.get("billing_day", 1)),
+            "last_meter_reading": self.coordinator.billing.last_reading,
+            "last_interval_consumption_kwh": self.coordinator.billing.last_interval_kwh,
+            "last_interval_cost_eur": self.coordinator.billing.last_interval_cost,
+            "note": "Estimación orientativa; el coste horario se aproxima con el precio vigente al tomar cada lectura.",
+        }

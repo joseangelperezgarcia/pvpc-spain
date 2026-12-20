@@ -15,6 +15,7 @@ from homeassistant.helpers.update_coordinator import (
 )
 
 from .api import PVPCApi, PVPCApiError
+from .billing import BillingTracker
 from .const import CONF_TOKEN, CONF_ZONE, DOMAIN, UPDATE_INTERVAL
 from .models import PVPCResponse, Zone
 
@@ -41,6 +42,7 @@ class PVPCCoordinator(DataUpdateCoordinator[PVPCResponse]):
         )
 
         self.zone = Zone(entry.data[CONF_ZONE])
+        self.billing = BillingTracker(hass, entry)
 
         super().__init__(
             hass=hass,
@@ -53,7 +55,9 @@ class PVPCCoordinator(DataUpdateCoordinator[PVPCResponse]):
         """Fetch data from the API."""
 
         try:
-            return await self.api.async_get_prices(self.zone)
+            data = await self.api.async_get_prices(self.zone)
+            await self.billing.async_update(data)
+            return data
 
         except PVPCApiError as err:
             raise UpdateFailed(str(err)) from err

@@ -77,7 +77,7 @@ def next_price(
 ) -> float | None:
     """Return next hour price."""
 
-    hour = data.today.next_hour
+    hour = data.next_hour
 
     if hour is None:
         return None

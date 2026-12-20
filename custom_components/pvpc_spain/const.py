@@ -10,6 +10,11 @@ DEFAULT_NAME = "PVPC España"
 # Config Entry
 CONF_ZONE = "zone"
 CONF_TOKEN = "token"
+CONF_CONSUMPTION_ENTITY = "consumption_entity"
+CONF_POWER_P1 = "power_p1"
+CONF_POWER_P2 = "power_p2"
+CONF_BILLING_DAY = "billing_day"
+CONF_METER_RENT = "meter_rent"
 
 # Coordinador
 UPDATE_INTERVAL = timedelta(minutes=5)

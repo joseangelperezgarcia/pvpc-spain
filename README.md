@@ -8,6 +8,8 @@ La integración proporciona sensores con información del precio actual, evoluci
 
 [![Open your Home Assistant instance and open a repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=joseangelperezgarcia&repository=pvpc-spain&category=integration)
 
+<img width="412" height="371" alt="image" src="https://github.com/user-attachments/assets/5c8a186a-3de1-4b48-9f8e-8069765225ba" />
+
 ---
 
 ## ✨ Características

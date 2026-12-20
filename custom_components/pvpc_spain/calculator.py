@@ -196,6 +196,57 @@ def expensive_hour(
     return data.today.max_hour.hour
 
 
+def _cheapest_three_hour_window(hours) -> str | None:
+    """Return the cheapest consecutive three-hour window from 07:00 to 23:00."""
+
+    eligible = sorted(
+        (hour for hour in hours
+         if hour.start.hour >= 7 and hour.end.hour <= 23
+         and (hour.end.hour != 23 or hour.end.minute == 0)),
+        key=lambda hour: hour.start,
+    )
+
+    best_window = None
+    best_average = None
+
+    for index in range(len(eligible) - 2):
+        window = eligible[index:index + 3]
+        if not (
+            window[0].end == window[1].start
+            and window[1].end == window[2].start
+            and (window[2].end - window[0].start).total_seconds() == 3 * 3600
+        ):
+            continue
+
+        average = sum(hour.price for hour in window) / 3
+        if best_average is None or average < best_average:
+            best_average = average
+            best_window = window
+
+    if best_window is None:
+        return None
+
+    return (
+        f"{best_window[0].start.strftime('%H:%M')} – "
+        f"{best_window[-1].end.strftime('%H:%M')}"
+    )
+
+
+def cheapest_three_hours_today(data: PVPCResponse) -> str | None:
+    """Return today's cheapest three consecutive hours within 07:00–23:00."""
+
+    return _cheapest_three_hour_window(data.today.hours)
+
+
+def cheapest_three_hours_tomorrow(data: PVPCResponse) -> str | None:
+    """Return tomorrow's cheapest three consecutive hours within 07:00–23:00."""
+
+    if data.tomorrow is None:
+        return None
+
+    return _cheapest_three_hour_window(data.tomorrow.hours)
+
+
 # -------------------------------------------------------------------
 # Remaining day
 # -------------------------------------------------------------------

@@ -91,6 +91,13 @@ SENSORS: tuple[PVPCSensorDescription, ...] = (
     ),
 
     PVPCSensorDescription(
+        key="cheapest_three_hours_today_07_23",
+        name="Mejores 3 horas hoy (07:00–23:00)",
+        icon="mdi:clock-check-outline",
+        value_fn=calculator.cheapest_three_hours_today,
+    ),
+
+    PVPCSensorDescription(
         key="expensive_hour",
         name="Hora más cara",
         icon="mdi:clock-alert",
@@ -218,6 +225,13 @@ SENSORS: tuple[PVPCSensorDescription, ...] = (
         name="Hora más barata mañana",
         icon="mdi:clock-outline",
         value_fn=calculator.tomorrow_cheapest_hour,
+    ),
+
+    PVPCSensorDescription(
+        key="cheapest_three_hours_tomorrow_07_23",
+        name="Mejores 3 horas mañana (07:00–23:00)",
+        icon="mdi:clock-check-outline",
+        value_fn=calculator.cheapest_three_hours_tomorrow,
     ),
 
     PVPCSensorDescription(

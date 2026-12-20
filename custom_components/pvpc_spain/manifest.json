@@ -1,7 +1,7 @@
 {
   "domain": "pvpc_spain",
   "name": "PVPC España",
-  "version": "1.2.2",
+  "version": "1.2.4",
   "documentation": "https://github.com/joseangelperezgarcia/pvpc-spain",
   "issue_tracker": "https://github.com/joseangelperezgarcia/pvpc-spain/issues",
   "codeowners": [

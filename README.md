@@ -168,18 +168,27 @@ La integración calcula automáticamente el periodo horario 2.0TD:
 - 18:00 - 22:00
 
 ---
-# Apex Chart disponible
+# Gráfica de precios con ApexCharts
+
+Puedes representar los precios horarios del día en una gráfica de barras, diferenciando los tres periodos tarifarios por colores. La cabecera también muestra el precio actual.
+
+Requisitos:
+
+- [ApexCharts Card](https://github.com/RomRider/apexcharts-card)
 
 ```yaml
 type: custom:apexcharts-card
 header:
   show: true
-  title: PVPC hoy
-  show_states: false
+  title: PVPC · Hoy
+  show_states: true
   colorize_states: true
 graph_span: 24h
 span:
   start: day
+now:
+  show: true
+  label: Ahora
 yaxis:
   - min: 0
     decimals: 3
@@ -191,100 +200,172 @@ yaxis:
           EVAL:function(value) {
             return value.toFixed(3);
           }
-now:
-  show: true
-  label: Hora actual
 series:
+  - entity: sensor.pvpc_espana_precio_actual
+    name: Precio actual
+    type: line
+    color: '#2196F3'
+    show:
+      in_chart: false
+      in_header: true
   - entity: sensor.pvpc_espana_precio_hoy
     name: Valle
-    float_precision: 3
     type: column
-    color: "#4CAF50"
+    float_precision: 3
+    color: '#4CAF50'
     data_generator: |
       const prices = entity.attributes.prices;
-
+      if (!prices) return [];
       return Object.entries(prices)
         .filter(([_, data]) => data.period === "Valle")
         .map(([time, data]) => {
           const [hour, minute] = time.split(":");
-
           return [
-            new Date(
-              new Date().setHours(
-                Number(hour),
-                Number(minute),
-                0,
-                0
-              )
-            ).getTime(),
-            data.price
+            new Date(new Date().setHours(
+              Number(hour), Number(minute), 0, 0
+            )).getTime(),
+            Number(data.price)
           ];
         });
   - entity: sensor.pvpc_espana_precio_hoy
     name: Llano
     type: column
     float_precision: 3
-    color: "#FFC107"
+    color: '#FF9800'
     data_generator: |
       const prices = entity.attributes.prices;
-
+      if (!prices) return [];
       return Object.entries(prices)
         .filter(([_, data]) => data.period === "Llano")
         .map(([time, data]) => {
           const [hour, minute] = time.split(":");
-
           return [
-            new Date(
-              new Date().setHours(
-                Number(hour),
-                Number(minute),
-                0,
-                0
-              )
-            ).getTime(),
-            data.price
+            new Date(new Date().setHours(
+              Number(hour), Number(minute), 0, 0
+            )).getTime(),
+            Number(data.price)
           ];
         });
   - entity: sensor.pvpc_espana_precio_hoy
     name: Punta
     type: column
     float_precision: 3
-    color: "#F44336"
+    color: '#F44336'
     data_generator: |
       const prices = entity.attributes.prices;
-
+      if (!prices) return [];
       return Object.entries(prices)
         .filter(([_, data]) => data.period === "Punta")
         .map(([time, data]) => {
           const [hour, minute] = time.split(":");
-
           return [
-            new Date(
-              new Date().setHours(
-                Number(hour),
-                Number(minute),
-                0,
-                0
-              )
-            ).getTime(),
-            data.price
+            new Date(new Date().setHours(
+              Number(hour), Number(minute), 0, 0
+            )).getTime(),
+            Number(data.price)
           ];
         });
 apex_config:
+  chart:
+    height: 300
+    toolbar:
+      show: false
   plotOptions:
     bar:
-      columnWidth: 100%
+      columnWidth: 65%
   dataLabels:
     enabled: false
   tooltip:
-    "y":
+    x:
+      format: HH:mm
+    y:
       formatter: |
         EVAL:function(value) {
-          return Number(value).toFixed(3) + " €/kWh";
+          return Number(value).toFixed(4) + " €/kWh";
         }
 ```
-<img width="380" height="282" alt="image" src="https://github.com/user-attachments/assets/afb1ab27-66be-4e6b-a15e-079cb06f9f97" />
 
+La serie **Precio actual** se muestra en la cabecera, pero no se dibuja en el gráfico. Las barras muestran los precios horarios agrupados por periodo:
+
+- **Valle:** verde.
+- **Llano:** naranja.
+- **Punta:** rojo.
+
+<img width="809" height="435" alt="image" src="https://github.com/user-attachments/assets/7a6f116f-d4fa-4341-8115-68a5f0d7887a" />
+
+---
+
+# Insignias de resumen con Mushroom
+
+Puedes añadir una tarjeta independiente de insignias para consultar rápidamente el precio actual, la media, los valores máximo y mínimo, la mejor franja de tres horas y la clasificación del precio.
+
+Requisitos:
+
+- [Mushroom](https://github.com/piitaya/lovelace-mushroom)
+
+Cada insignia abre la ventana **Más información** de su sensor al tocarla.
+
+```yaml
+type: custom:mushroom-chips-card
+chips:
+  - type: template
+    entity: sensor.pvpc_espana_precio_actual
+    icon: mdi:currency-eur
+    content: |
+      Actual: {{ states(entity) }} €/kWh
+    icon_color: accent
+    tap_action:
+      action: more-info
+  - type: template
+    entity: sensor.pvpc_espana_precio_medio
+    icon: mdi:chart-line
+    content: |
+      Media: {{ states(entity) }} €/kWh
+    icon_color: primary
+    tap_action:
+      action: more-info
+  - type: template
+    entity: sensor.pvpc_espana_precio_maximo
+    icon: mdi:arrow-up-bold
+    content: |
+      Máximo: {{ states(entity) }} €/kWh
+    icon_color: red
+    tap_action:
+      action: more-info
+  - type: template
+    entity: sensor.pvpc_espana_precio_minimo
+    icon: mdi:arrow-down-bold
+    content: |
+      Mínimo: {{ states(entity) }} €/kWh
+    icon_color: green
+    tap_action:
+      action: more-info
+  - type: template
+    entity: sensor.pvpc_espana_mejores_3_horas_hoy_0700_2300
+    icon: mdi:clock-check
+    content: |
+      Mejor franja: {{ states(entity) }}
+    icon_color: green
+    tap_action:
+      action: more-info
+  - type: template
+    entity: sensor.pvpc_espana_clasificacion_del_precio
+    icon: mdi:currency-eur
+    content: |
+      {{ states(entity) }}
+    icon_color: >
+      {% set p = states(entity) | lower %}
+      {% if 'barato' in p %} green
+      {% elif 'caro' in p %} red
+      {% else %} amber
+      {% endif %}
+    tap_action:
+      action: more-info
+```
+
+> Nota: los identificadores de entidad del ejemplo deben coincidir con los que haya creado tu instalación. Si Home Assistant ha asignado otros `entity_id`, sustitúyelos en el YAML.
+
+<img width="347" height="156" alt="image" src="https://github.com/user-attachments/assets/ef02b2fc-cd48-4b06-a713-f4af850cc110" />
 
 # Automatizaciones de ejemplo
 

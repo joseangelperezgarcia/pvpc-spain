@@ -270,19 +270,26 @@ apex_config:
     height: 300
     toolbar:
       show: false
+    stacked: true
   plotOptions:
     bar:
-      columnWidth: 65%
+      columnWidth: 90%
+      borderRadius: 0
   dataLabels:
     enabled: false
+  fill:
+    opacity: 0.7
   tooltip:
     x:
       format: HH:mm
-    y:
+    'true':
       formatter: |
         EVAL:function(value) {
           return Number(value).toFixed(4) + " €/kWh";
         }
+grid_options:
+  rows: auto
+  columns: 24
 ```
 
 La serie **Precio actual** se muestra en la cabecera, pero no se dibuja en el gráfico. Las barras muestran los precios horarios agrupados por periodo:
@@ -291,7 +298,7 @@ La serie **Precio actual** se muestra en la cabecera, pero no se dibuja en el gr
 - **Llano:** naranja.
 - **Punta:** rojo.
 
-<img width="809" height="435" alt="image" src="https://github.com/user-attachments/assets/7a6f116f-d4fa-4341-8115-68a5f0d7887a" />
+<img width="412" height="371" alt="image" src="https://github.com/user-attachments/assets/2274f30b-31b2-4206-81b6-7638d493235f" />
 
 ---
 

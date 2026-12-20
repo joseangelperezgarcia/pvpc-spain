@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, datetime
 from enum import StrEnum
+from homeassistant.util import dt as dt_util
 
 
 class Zone(StrEnum):
@@ -55,7 +56,7 @@ class PVPCDay:
     def current_hour(self) -> PVPCHour | None:
         """Return current hour."""
 
-        now = datetime.now().astimezone()
+        now = dt_util.now()
 
         for hour in self.hours:
             if hour.start <= now < hour.end:
@@ -67,7 +68,7 @@ class PVPCDay:
     def next_hour(self) -> PVPCHour | None:
         """Return next hour."""
 
-        now = datetime.now().astimezone()
+        now = dt_util.now()
 
         future = [
             hour
@@ -111,7 +112,7 @@ class PVPCDay:
     def remaining_hours(self) -> list[PVPCHour]:
         """Return remaining hours."""
 
-        now = datetime.now().astimezone()
+        now = dt_util.now()
 
         return [
             hour
@@ -137,3 +138,10 @@ class PVPCResponse:
 
     today: PVPCDay
     tomorrow: PVPCDay | None = None
+
+    @property
+    def next_hour(self) -> PVPCHour | None:
+        """Find the next price interval, including tomorrow after midnight."""
+        now = dt_util.now()
+        candidates = [h for day in (self.today, self.tomorrow) if day for h in day.hours if h.start > now]
+        return min(candidates, key=lambda h: h.start) if candidates else None

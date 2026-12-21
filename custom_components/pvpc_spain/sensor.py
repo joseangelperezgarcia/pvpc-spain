@@ -211,6 +211,16 @@ SENSORS: tuple[PVPCSensorDescription, ...] = (
     ),
 
     PVPCSensorDescription(
+        key="tomorrow_prices",
+        name="Precio mañana",
+        icon="mdi:chart-line",
+        value_fn=calculator.tomorrow_average,
+        native_unit_of_measurement="€/kWh",
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=4,
+    ),
+
+    PVPCSensorDescription(
         key="tomorrow_average",
         name="Precio mañana medio",
         icon="mdi:chart-line",
@@ -318,11 +328,41 @@ class PVPCSensor(
 
     @property
     def native_value(self) -> Any:
-        """Return sensor value."""
+        """Return sensor value, with an explicit unpublished state for tomorrow."""
 
-        return self.entity_description.value_fn(
-            self.coordinator.data
-        )
+        key = self.entity_description.key
+        is_tomorrow = key.startswith("tomorrow_") or key == "cheapest_three_hours_tomorrow_07_23"
+        value = self.entity_description.value_fn(self.coordinator.data)
+        if is_tomorrow and self.coordinator.data.tomorrow is None:
+            return "Precio sin publicar"
+        return value
+
+    @property
+    def native_unit_of_measurement(self):
+        """Hide numeric units while tomorrow's prices are unpublished."""
+        key = self.entity_description.key
+        is_tomorrow = key.startswith("tomorrow_") or key == "cheapest_three_hours_tomorrow_07_23"
+        if is_tomorrow and self.coordinator.data.tomorrow is None:
+            return None
+        return self.entity_description.native_unit_of_measurement
+
+    @property
+    def state_class(self):
+        """Expose measurement state class only when a numeric value exists."""
+        key = self.entity_description.key
+        is_tomorrow = key.startswith("tomorrow_") or key == "cheapest_three_hours_tomorrow_07_23"
+        if is_tomorrow and self.coordinator.data.tomorrow is None:
+            return None
+        return self.entity_description.state_class
+
+    @property
+    def suggested_display_precision(self):
+        """Avoid numeric precision metadata for unpublished text states."""
+        key = self.entity_description.key
+        is_tomorrow = key.startswith("tomorrow_") or key == "cheapest_three_hours_tomorrow_07_23"
+        if is_tomorrow and self.coordinator.data.tomorrow is None:
+            return None
+        return self.entity_description.suggested_display_precision
 
     @property
     def extra_state_attributes(
@@ -338,6 +378,13 @@ class PVPCSensor(
         if self.entity_description.key == "today_prices":
             return {
                 "prices": calculator.get_today_prices(
+                    self.coordinator.data
+                )
+            }
+
+        if self.entity_description.key == "tomorrow_prices":
+            return {
+                "prices": calculator.get_tomorrow_prices(
                     self.coordinator.data
                 )
             }

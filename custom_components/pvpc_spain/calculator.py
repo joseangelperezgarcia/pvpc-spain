@@ -127,6 +127,22 @@ def get_today_prices(data: PVPCResponse) -> dict[str, dict[str, Any]]:
 
     return prices
 
+
+def get_tomorrow_prices(data: PVPCResponse) -> dict[str, dict[str, Any]]:
+    """Return tomorrow's hourly prices with tariff period."""
+
+    if data.tomorrow is None:
+        return {}
+
+    prices: dict[str, dict[str, Any]] = {}
+    for hour in data.tomorrow.hours:
+        time = hour.start.strftime("%H:%M")
+        prices[time] = {
+            "price": hour.price,
+            "period": tariff_period_for_hour(hour.start),
+        }
+    return prices
+
 def tariff_period_for_hour(dt) -> str:
     """Return PVPC 2.0TD period for a datetime."""
 

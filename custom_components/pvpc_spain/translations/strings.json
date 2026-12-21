@@ -12,6 +12,24 @@
           "zone": "Select the electrical zone",
           "token": "Enter your API token"
         }
+      },
+      "installation": {
+        "title": "Consumption and contract details",
+        "description": "Configure your consumption and electricity contract details.",
+        "data": {
+          "consumption_entity": "Select the consumption entity (in kWh)",
+          "power_p1": "Peak power (Punta)",
+          "power_p2": "Off-peak power (Valle)",
+          "billing_day": "Billing day",
+          "meter_rent": "Meter rental cost (€/day)"
+        },
+        "data_description": {
+          "consumption_entity": "Select a cumulative energy sensor measuring electricity imported from the grid. Its unit must be kWh.",
+          "power_p1": "Enter the contracted power for the Peak (P1) period, in kW.",
+          "power_p2": "Enter the contracted power for the Off-peak (P2) period, in kW.",
+          "billing_day": "Day of the month when your billing period starts. Enter 1 if it starts on the first day.",
+          "meter_rent": "Enter the daily rental cost of the meter or measuring equipment, in euros per day."
+        }
       }
     },
     "error": {
@@ -20,6 +38,28 @@
     },
     "abort": {
       "already_configured": "This zone is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Consumption and contract options",
+        "description": "Update your consumption and electricity contract details.",
+        "data": {
+          "consumption_entity": "Select the consumption entity (in kWh)",
+          "power_p1": "Peak power (Punta)",
+          "power_p2": "Off-peak power (Valle)",
+          "billing_day": "Billing day",
+          "meter_rent": "Meter rental cost (€/day)"
+        },
+        "data_description": {
+          "consumption_entity": "Select a cumulative energy sensor measuring electricity imported from the grid. Its unit must be kWh.",
+          "power_p1": "Enter the contracted power for the Peak (P1) period, in kW.",
+          "power_p2": "Enter the contracted power for the Off-peak (P2) period, in kW.",
+          "billing_day": "Day of the month when your billing period starts. Enter 1 if it starts on the first day.",
+          "meter_rent": "Enter the daily rental cost of the meter or measuring equipment, in euros per day."
+        }
+      }
     }
   }
 }

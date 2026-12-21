@@ -12,6 +12,24 @@
           "zone": "Selecciona la zona eléctrica donde se encuentra tu suministro",
           "token": "Introduce el token necesario para acceder a la API PVPC"
         }
+      },
+      "installation": {
+        "title": "Datos de consumo y contrato",
+        "description": "Configura el consumo y las condiciones de tu contrato eléctrico.",
+        "data": {
+          "consumption_entity": "Selecciona la entidad de consumo (en kWh)",
+          "power_p1": "Potencia en Punta",
+          "power_p2": "Potencia en Valle",
+          "billing_day": "Día de facturación",
+          "meter_rent": "Coste del alquiler del equipo (€/día)"
+        },
+        "data_description": {
+          "consumption_entity": "Selecciona un sensor de energía acumulada que mida la electricidad importada de la red. Debe estar expresado en kWh.",
+          "power_p1": "Introduce la potencia contratada en el periodo Punta (P1), en kW.",
+          "power_p2": "Introduce la potencia contratada en el periodo Valle (P2), en kW.",
+          "billing_day": "Día del mes en que comienza tu periodo de facturación. Si comienza el día 1, indica 1.",
+          "meter_rent": "Introduce el coste diario del alquiler del contador o equipo de medida, en euros por día."
+        }
       }
     },
     "error": {
@@ -20,6 +38,28 @@
     },
     "abort": {
       "already_configured": "Esta zona ya está configurada"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones de consumo y contrato",
+        "description": "Actualiza los datos de consumo y las condiciones de tu contrato eléctrico.",
+        "data": {
+          "consumption_entity": "Selecciona la entidad de consumo (en kWh)",
+          "power_p1": "Potencia en Punta",
+          "power_p2": "Potencia en Valle",
+          "billing_day": "Día de facturación",
+          "meter_rent": "Coste del alquiler del equipo (€/día)"
+        },
+        "data_description": {
+          "consumption_entity": "Selecciona un sensor de energía acumulada que mida la electricidad importada de la red. Debe estar expresado en kWh.",
+          "power_p1": "Introduce la potencia contratada en el periodo Punta (P1), en kW.",
+          "power_p2": "Introduce la potencia contratada en el periodo Valle (P2), en kW.",
+          "billing_day": "Día del mes en que comienza tu periodo de facturación. Si comienza el día 1, indica 1.",
+          "meter_rent": "Introduce el coste diario del alquiler del contador o equipo de medida, en euros por día."
+        }
+      }
     }
   }
 }
